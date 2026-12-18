@@ -5,25 +5,28 @@ export interface CanonicalShape { directionId: 0 | 1; points: string }
 /**
  * Pre-encoded polylines per route shortName. Sourced from
  * `data/shapes.txt` (AVL-derived representative shapes). Used in
- * `translate-line.ts` as the line-schedule shape source because
- * OTP's `patternGeometry` falls back to stop-to-stop straight
- * lines when its shape lookup misfires.
+ * `translate-line.ts` as the line-schedule shape source because OTP's
+ * `patternGeometry` falls back to stop-to-stop straight lines when
+ * its shape lookup misfires.
+ *
+ * Re-run `python3 tooling/scripts/build_canonical_shapes.py` whenever
+ * `data/shapes.txt` changes.
  */
 export const CANONICAL_SHAPES: Record<string, CanonicalShape[]> = {
   '3': [
-    { directionId: 0, points: 'zpkqE|hb`J????????AC??????????A???????????@A??????????????????????????????????@B@GMqHI_NAeEIgL?u@MoLFa@tI_@uHqJoMg@_ONoJFI@qEqKBM~A_Pr@aFIo@sHwEeCc@oKQEAcNp@C?mDEtKwT????@@J{AeIpMcGpWqKtF??g@B{Fb@UBHtI{F?gQiEkKkBe`@zD' },  // 3-out: 79 pts
-    { directionId: 1, points: 'xreqEhq_`JBDpGnQLPlCrHoE`D~@vLa@^y@fPL|CPdN\\dG??ADsAr@gLlEImAQaG??BG`JoO??BCdC{Cs@kC??uGkSwE_MCAsHyRu@cH|S}BdOcBpO|@fEfIzFkD}@qDlNxCD@tJxAVsKzFWD@rIm@dC{InDcPdIcNX}AgJbPbChGJAdLg@??~ZjB}CnSq@pD?\\@HDbOLxKtFZtCG|JArJOxKOjHG`@]aIwJcAWX`L@BB`KDr@FzL?J' },  // 3-in: 75 pts
+    { directionId: 0, points: 'ppkqEdib`Jm@}{@zIGNMqG{Hc@m@m@iA_@[OLEPMBqCHug@d@OgQ@i@F_@Rk@dCmOmIwANyCmIs@o@A_YnAv@qDb@uAtAkD^u@p@cAdEuFOQ}BpCcB`Cw@xAeAfCu@dCgGdYsE\\_Mp@^~KcZyGCP?TbA|CiH~DkDmKYkA?WqBDwLpA' },  // 3-out: 49 pts
+    { directionId: 1, points: 'xzeqErob`JeOlGY}K?e@Hu@b@s@dMyMe@qA_EsN_Mw[aIcSvAW`Dc@dYeD`KgAH^bCWC_@f@GpBE?VXjAjDlKhH_EcA}C?UBQbZxG_@_L~Lq@rE]R@fG_Yb@uAd@sAnAmCp@cAdEuFOQmDnEs@bAw@xAwArDc@xAw@pDRFvYoAfSbBVADl@@v@gDjSa@vC?xETpV~n@q@Tn[' },  // 3-in: 57 pts
   ],
   '4': [
-    { directionId: 0, points: 'zpkqEbgb`J????????HA??????????AA??????????CF????????AK????????????????CA??????????AA?????CMkE@_H@IEoL??????CYGwL??ASOkJ??y@_PuNNIF{ZZy@a@BwIEUAUpA}MhD_PmCsEEIeEaPvCi@xT|L`OeAQqQkD{YIQsX@EAsIqBcJg@}@d@fElNiBiEaN}VmM_ZyCqHaMtBQJc\\yGIDkGqI' },  // 4-out: 88 pts
-    { directionId: 1, points: 'n~fqEpcz_JdGePtF_P@Ei@qF_OgJcErIC@kDjHuEzJsDfC}D}FYg@qHqKgNaH{\\gNlAb@FFlQtHB?bMzEjGxD??nGxIlChEF@tFlIvGlJfG|Il@`AlHtJvMnCbMtBxMlCrClCHDlHtNhOxWbCdD??bHqFzIrBF@|LdC`Ko@fDtRObVoKhA}UwKqFqD}A_LyLrG}QfX^PrHkMhJsLxF{CrEpMbFxT^dLgC|OU`BEjOX`MBF|JA`KCtJQbJG??HA`JIXc@kKuKXhLDFB~LHpLDJ' },  // 4-in: 79 pts
+    { directionId: 0, points: 'ppkqEvgb`Jm@oz@zIGNMqG{Hc@m@m@iA_@[OLEPMBqCHug@d@OgQB{@Xy@|CkRH]p@aAFc@CU_AgAq@gAiAaCk@gBkDoOj@S`@A`@FVNn@x@t@lBd@n@vDvDbAt@TH|ADp@FnEpAjAJp@?n@IpDw@fDMGyPEiAg@oGkCcPwGhBeB`@i@Ig^aI[BeC`Aq@f@kRg\\kBqDCUy@_CGgC^}CAOKQkMoFSC[?e@Ni@t@i@rEe]uGQGkI}L' },  // 4-out: 72 pts
+    { directionId: 1, points: 'fidqEhex_Jfh@`Tpg@fu@xFvINLrk@vKv@PNJNPVp@r@z@t@pBLNjBpDjRf\\p@g@dCaAZCf^`Ih@HdBa@zF_BhCnOh@hBZnDDhAFxPgDLqDv@o@Hq@?kAKoEqAq@G}AEUIcAu@wDwDe@o@u@mBo@y@WOa@Ga@@k@RnDdPfAlE~@fEDl@@v@gDjSa@vC?xETpV~n@q@Tj[' },  // 4-in: 56 pts
   ],
   '5': [
-    { directionId: 0, points: '|thqEli{_J??ACiCkH{LZcGP{NgCeL}HsJoNwFmIqJqNACqCtB' },  // 5-out: 13 pts
-    { directionId: 1, points: 'jseqE|{x_J??????HPrBrC`E~F|A~BLJfEpGhInLDBfDhF|N|P@B~IzAdOtClO~ChIxOzKdRxInS|A~AsEuNUyIlMv@lNt@rGbDt@`F{OsB' },  // 5-in: 29 pts
+    { directionId: 0, points: '`uhqEni{_JBhACeB^}CE[SOaAa@}JcEo@CWFYR]h@i@rEw]}Gwa@mm@' },  // 5-out: 15 pts
+    { directionId: 1, points: 'tseqE`|x_Jjf@ps@xFvINLjm@hLNJNPVp@r@z@t@pBV`@' },  // 5-in: 11 pts
   ],
   '8': [
-    { directionId: 0, points: 'zpkqElgb`J????????GY???GK{FE{MBkE@SGkL??KcFEkCCgABg@xHCPDL_@wIwK_MAgPN}MFk@mK????CKdDmX????????????h@wCb@aA}GqP}EuUiKrCeSxYHRfIeM??DKbReQm@mIeLeUoKwQ_C}QcP}EyC~EwH}AG?gPcDCCiI}JeHmKuDqFiEwGqD_Fc@_AkIwLc@i@jGaPdCwGxDqMzAwW??FE' },  // 8-out: 71 pts
-    { directionId: 1, points: 'ljfqE`dv_JSzC????}@`O??AFe@dI@FsAdRoPhb@\\|@??lKjOPZrFjI@D|FfI~GbKrXdQ??????~MfCLBpL|B??pYde@lEnW}QbV_FhJlGuJlAoA@CdJ_MbLbEpGlXZxLgCpO??OrS|U`LxFIbDCD?rJIDILyJ??kGkJiZ{]yHgL??uGmXwPsd@{IkOyGkP??yEiT}ToeAcK{e@??yKkj@}BH????????' },  // 8-in: 68 pts
+    { directionId: 0, points: 'npkqEfgb`Jk@_z@zIGNMqG{Hc@m@m@iA_@[OLEPMBqCHug@d@OgQB{@Xy@|CkRH]r@gADWC[{AoBs@oAk@qAk@gBqGkYB_AJu@AUIQKMOG]@OHKPEPYXqCjAk@`@eKdMNPgB`CfBaCrImKv@s@v@e@rBw@f@?XJZCTUHc@AUIQo@i@c@m@g@uB]iAuAoDeAyBkRg\\kBqDCUy@_CGgC^}CE[SOaAa@}JcESC[?e@Ni@t@i@rEw]}Ge_@_j@wCiEIFvEzGDGyPwVQItDtFuDuFtD{IdKqWt@{K|@}O' },  // 8-out: 89 pts
+    { directionId: 1, points: 'xifqEfiv_JwBx_@u@zKeKpWuDzIpg@fu@xFvINLjm@hLNJNPVp@r@z@t@pBLNjBpDjRf\\dAxBt@jBLbADnAKdBSnA]bAoAnBeKdMNPgB`CfBaCrImKv@s@v@e@rBw@f@?b@V`@j@pGjYBTfAlE~@fEDl@@v@gDjSa@vC?xETpV~n@q@RzZ' },  // 8-in: 48 pts
   ],
 };

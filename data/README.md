@@ -25,7 +25,7 @@ Los archivos `.txt` se editan **a mano**, no se autogeneran. Las fuentes upstrea
    uv run --directory tooling python scripts/validate_gtfs.py
    ```
 4. Commit con mensaje `data: refresh GTFS Schedule from processed CSV YYYY-MM-DD`.
-5. Push → el CI corre el MobilityData Canonical Validator (`.github/workflows/validate-gtfs.yml`).
+5. Push → el CI corre el MobilityData Canonical Validator (`.github/workflows/validate-gtfs.yml`), fijado en la misma versión que usa Mobility Database para su reporte del feed (hoy `9.0.1`).
 
 ## Reglas de derivación
 
@@ -41,7 +41,7 @@ Criterios aplicados en el refresh `2026-12-18` (49 días de captura; 35 hábiles
 
 - Un viaje por template `(línea, sentido, servicio, salida)` con `stop_times` inferibles en el CSV.
 - El orden de paradas es único por patrón `(línea, sentido)`: orden por offset mediano agrupando todos los viajes del patrón, corregido por la precedencia observada en las pasadas. Antes cada viaje traía su propio orden y aparecían zigzags contra el shape.
-- Los horarios parten del offset mediano de cada viaje y se ajustan por mínimos cuadrados para que el orden sea creciente y ningún tramo supere 60 km/h.
+- Los horarios parten del offset mediano de cada viaje y se ajustan por mínimos cuadrados para que sean crecientes y respeten un tiempo mínimo de viaje equivalente a 60 km/h entre paradas. Como se redondean al segundo, en tramos de pocos segundos la velocidad en línea recta queda algo por encima (máximo del feed: 75 km/h).
 - Una parada observada en al menos la mitad de los viajes de un patrón y servicio se completa en los viajes donde faltó, interpolando por distancia entre las paradas vecinas observadas. No se extrapola más allá de la primera y la última parada observadas de cada viaje.
 - Se descartan las paradas vistas en menos del 15% de los viajes del patrón y las que pertenecen al sentido contrario de la misma línea.
 

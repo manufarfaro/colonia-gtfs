@@ -42,6 +42,6 @@ jobs:
         uses: npaun/md-gtfs-validator-action@v2
         with:
           gtfs_path: data/output/gtfs.zip
-          md_validator_version: "8.0.1"
+          md_validator_version: "9.0.1"
           java_version: "21"
           node_version: "20"

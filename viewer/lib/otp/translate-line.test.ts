@@ -63,7 +63,7 @@ describe('translateLineResponse', () => {
                 headsign: 'Short turn',
                 stops: [{ gtfsId: '1:A', name: 'A', lat: 0, lon: 0 }],
                 patternGeometry: { points: 'short' },
-                trips: [{ gtfsId: 't1', stoptimes: [{ scheduledDeparture: 28800 }] }],
+                trips: [{ gtfsId: 't1', stoptimes: [{ scheduledArrival: 28800, scheduledDeparture: 28800 }] }],
               },
               {
                 directionId: 0,
@@ -74,7 +74,7 @@ describe('translateLineResponse', () => {
                   { gtfsId: '1:C', name: 'C', lat: 0, lon: 0 },
                 ],
                 patternGeometry: { points: 'longer-geometry-string' },
-                trips: [{ gtfsId: 't2', stoptimes: [{ scheduledDeparture: 32400 }] }],
+                trips: [{ gtfsId: 't2', stoptimes: [{ scheduledArrival: 32400, scheduledDeparture: 32400 }] }],
               },
             ],
           },

@@ -31,7 +31,7 @@
                 "gtfsId": "1:t-100",
                 "stoptimes": [
                   {
-                    "scheduledDeparture": 21600
+                    "scheduledArrival": 21600, "scheduledDeparture": 21600
                   }
                 ]
               },
@@ -39,7 +39,7 @@
                 "gtfsId": "1:t-101",
                 "stoptimes": [
                   {
-                    "scheduledDeparture": 25200
+                    "scheduledArrival": 25200, "scheduledDeparture": 25200
                   }
                 ]
               }
@@ -70,7 +70,7 @@
                 "gtfsId": "1:t-200",
                 "stoptimes": [
                   {
-                    "scheduledDeparture": 23400
+                    "scheduledArrival": 23400, "scheduledDeparture": 23400
                   }
                 ]
               }

@@ -10,3 +10,5 @@ coverage/
 README.md
 README.en.md
 test/
+**/*.test.ts
+**/*.test.tsx

@@ -83,4 +83,14 @@ describe('GET /api/lines/:lineId/vehicles', () => {
     expect(body.vehicles).toEqual([]);
     expect(body.meta.realtime_available).toBe(false);
   });
+  it.each(['a'.repeat(17), '4/../5', '4 4'])(
+    'returns 404 for the malformed id %j without calling the bridge',
+    async (lineId) => {
+      const { GET } = await loadHandler();
+      const res = await GET(req(), { params: Promise.resolve({ lineId }) });
+      expect(res.status).toBe(404);
+      expect(await res.json()).toEqual({ error: 'line_not_found' });
+      expect(mockGet).not.toHaveBeenCalled();
+    },
+  );
 });

@@ -2,7 +2,7 @@
 # Viewer = Next.js app + API routes. Multi-stage build with standalone
 # output for a slim runtime image.
 
-ARG NODE_IMAGE=node:26.1.0-alpine3.23
+ARG NODE_IMAGE=node:26.15.1-alpine3.25
 
 FROM ${NODE_IMAGE} AS deps
 WORKDIR /app
@@ -32,10 +32,10 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
 # Standalone build outputs everything we need in .next/standalone/
-COPY --from=build /app/.next/standalone ./
-COPY --from=build /app/.next/static ./.next/static
-COPY --from=build /app/public ./public
-COPY bin/healthcheck.js ./bin/healthcheck.js
+COPY --chown=node:node --from=build /app/.next/standalone ./
+COPY --chown=node:node --from=build /app/.next/static ./.next/static
+COPY --chown=node:node --from=build /app/public ./public
+COPY --chown=node:node bin/healthcheck.js ./bin/healthcheck.js
 
 ENV VIEWER_PORT=8080
 # Next.js standalone server.js reads HOSTNAME + PORT from the env. Without
@@ -46,5 +46,9 @@ ENV VIEWER_PORT=8080
 ENV HOSTNAME=0.0.0.0
 ENV PORT=8080
 EXPOSE 8080
+
+# Run unprivileged. Files are owned by `node` so Next can write its cache
+# under .next/ at runtime.
+USER node
 
 CMD ["node", "server.js"]

@@ -73,4 +73,14 @@ describe('GET /api/lines/:lineId', () => {
     await GET(req(), { params: Promise.resolve({ lineId: '4' }) });
     expect(mockPost).toHaveBeenCalledTimes(1);
   });
+  it.each(['a'.repeat(17), '4/../5', '1:4', '4 4'])(
+    'returns 404 for the malformed id %j without querying OTP',
+    async (lineId) => {
+      const { GET } = await loadHandler();
+      const res = await GET(req(), { params: Promise.resolve({ lineId }) });
+      expect(res.status).toBe(404);
+      expect(await res.json()).toEqual({ error: 'line_not_found' });
+      expect(mockPost).not.toHaveBeenCalled();
+    },
+  );
 });

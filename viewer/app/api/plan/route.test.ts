@@ -114,4 +114,56 @@ describe('POST /api/plan', () => {
     expect(body.error).toBe('otp_unavailable');
     expect(JSON.stringify(body)).not.toContain('otp:8080');
   });
+  it('rejects a body whose Content-Length exceeds 8192 bytes with 413, without querying OTP', async () => {
+    const POST = await loadHandler();
+    // Request constructors drop Content-Length (forbidden header), so the
+    // declared size is exercised with a request-shaped stub.
+    const req = {
+      headers: new Headers({ 'content-type': 'application/json', 'content-length': '8193' }),
+      body: null,
+    } as unknown as Request;
+    const res = await POST(req);
+    expect(res.status).toBe(413);
+    expect(await res.json()).toEqual({ error: 'payload_too_large' });
+    expect(mockPost).not.toHaveBeenCalled();
+  });
+
+  it('rejects a streamed body over 8192 bytes with 413 even without Content-Length', async () => {
+    const POST = await loadHandler();
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (let i = 0; i < 10; i += 1) controller.enqueue(encoder.encode('x'.repeat(1024)));
+        controller.close();
+      },
+    });
+    const req = new Request('http://localhost/api/plan', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: stream,
+      duplex: 'half',
+    } as RequestInit);
+    const res = await POST(req);
+    expect(res.status).toBe(413);
+    expect(mockPost).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['from.lat above 90', { from: { lat: 91, lon: -57.85 } }],
+    ['to.lon below -180', { to: { lat: -34.45, lon: -181 } }],
+  ])('returns 400 when %s', async (_label, override) => {
+    const POST = await loadHandler();
+    const res = await POST(
+      makeRequest({
+        from: { lat: -34.471, lon: -57.852 },
+        to: { lat: -34.449, lon: -57.815 },
+        date: '2026-05-20',
+        time: '08:30',
+        ...override,
+      }),
+    );
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBe('invalid_request');
+    expect(mockPost).not.toHaveBeenCalled();
+  });
 });

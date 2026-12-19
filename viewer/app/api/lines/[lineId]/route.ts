@@ -7,6 +7,7 @@ import {
   translateLineResponse,
 } from '@/lib/otp/translate-line';
 import { TtlCache } from '@/lib/util/ttl-cache';
+import { isValidLineId } from '@/lib/validation/ids';
 
 const TTL_MS = 60_000;
 const cache = new TtlCache<string, RestLineResponse>(TTL_MS);
@@ -26,6 +27,9 @@ export async function GET(
   ctx: { params: Promise<{ lineId: string }> },
 ): Promise<Response> {
   const { lineId } = await ctx.params;
+  if (!isValidLineId(lineId)) {
+    return NextResponse.json({ error: 'line_not_found' }, { status: 404 });
+  }
   const date = todayInMontevideo();
   const cacheKey = `${lineId}|${date}`;
 

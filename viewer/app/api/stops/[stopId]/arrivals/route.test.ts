@@ -102,4 +102,22 @@ describe('GET /api/stops/:stopId/arrivals', () => {
       }),
     );
   });
+  it.each(['a'.repeat(65), '../../etc', 'stop id', '1:121"'])(
+    'returns 404 for the malformed id %j without querying OTP',
+    async (stopId) => {
+      const { GET } = await loadHandler();
+      const res = await GET(req(), { params: Promise.resolve({ stopId }) });
+      expect(res.status).toBe(404);
+      expect(await res.json()).toEqual({ error: 'stop_not_found' });
+      expect(mockPost).not.toHaveBeenCalled();
+    },
+  );
+
+  it('accepts a feed-scoped id such as 1:121', async () => {
+    mockPost.mockResolvedValueOnce({ data: fixture });
+    const { GET } = await loadHandler();
+    const res = await GET(req(), { params: Promise.resolve({ stopId: '1:121' }) });
+    expect(res.status).toBe(200);
+    expect(mockPost).toHaveBeenCalledTimes(1);
+  });
 });

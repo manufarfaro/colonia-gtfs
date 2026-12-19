@@ -62,7 +62,7 @@ npm run start:dev
 | `/api/pois` | GET | `501 not_implemented` (reservado para v0.1+). |
 | `/api/healthz` | GET | Aggregate health del stack (viewer + otp + bridge). Status `ok` / `degraded` / `down`. |
 
-Errores estandarizados: `400 invalid_request`, `404 *_not_found`, `502 otp_unavailable`. Las URLs internas de OTP y bridge nunca aparecen en bodies de error (sanitización en `lib/otp/client.ts` y `lib/bridge/client.ts`).
+Errores estandarizados: `400 invalid_request`, `404 *_not_found`, `413 payload_too_large`, `502 otp_unavailable`. Las URLs internas de OTP y bridge nunca aparecen en bodies de error (sanitización en `lib/otp/client.ts` y `lib/bridge/client.ts`).
 
 ## Chrome persistente
 
@@ -98,6 +98,16 @@ El modo O→D necesita una key de Google Cloud expuesta vía `NEXT_PUBLIC_GOOGLE
 5. Copiar la key al `.env` (gitignored) como `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=...`.
 
 Sin la key, el modo O→D renderiza un banner "Falta configurar la API key" en lugar del mapa. Todos los endpoints + la chrome siguen funcionando.
+
+## Límites de entrada y cabeceras
+
+El viewer es la única superficie pública del stack, así que acota lo que acepta antes de consultar a OTP o al bridge:
+
+- **Identificadores de ruta.** `lineId` admite 1 a 16 caracteres de `[A-Za-z0-9_-]` y `stopId` 1 a 64 de `[A-Za-z0-9_.:-]` (`lib/validation/ids.ts`). Cualquier otra forma responde el mismo `404` que un identificador inexistente, sin consulta upstream.
+- **`POST /api/plan`.** El body se corta a 8 KiB (`413 payload_too_large`), se declare o no `Content-Length`; `lat` y `lon` deben caer en rango geográfico (`400 invalid_request`).
+- **Caché de líneas.** `lib/util/ttl-cache.ts` guarda como máximo 64 entradas: al insertar libera las vencidas y, si sigue llena, descarta la más antigua.
+- **Cabeceras.** Todas las respuestas llevan `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` y una `Content-Security-Policy` mínima (`lib/http/security-headers.ts`, aplicadas desde `next.config.ts`). La CSP no restringe scripts: endurecerla requiere ajustarla contra el mapa real de Google. HSTS queda a cargo de quien termine TLS.
+- **Contenedor.** La imagen corre con el usuario `node`, no como root.
 
 ## CORS
 

@@ -19,6 +19,9 @@ const xmlParser = new XMLParser({
   // JS numbers, which silently breaks `Map.get(stringKey)` lookups in
   // the matcher.
   parseTagValue: false,
+  // The upstream is a third party: never expand entities it declares. The
+  // fields the bridge reads are numbers and identifiers, so nothing is lost.
+  processEntities: false,
 });
 
 /**
@@ -87,11 +90,17 @@ function parseMarker(raw: RawMarker): AvlMarker | null {
     // operator's rare alternates that the GTFS feed does not model.
     return null;
   }
-  const lat = Number.parseFloat(requireField(raw.lat, 'lat'));
-  const lon = Number.parseFloat(requireField(raw.lon, 'lon'));
+  const lat = parseCoordinate(requireField(raw.lat, 'lat'), 90);
+  const lon = parseCoordinate(requireField(raw.lon, 'lon'), 180);
   const fec = requireField(raw.fec, 'fec');
   const hor = requireField(raw.hor, 'hor');
   const time = parseMontevideoTimestamp(fec, hor);
+  if (lat === null || lon === null || time === null) {
+    // Well-formed marker carrying a value that cannot be real (GPS glitch,
+    // impossible date). Drop this vehicle and keep the rest of the snapshot;
+    // structural defects above still fail the whole poll.
+    return null;
+  }
   const speed = Number.parseFloat(raw.bac ?? '0');
   const head = Number.parseFloat(raw.rum ?? '0');
   const id = requireField(raw.id, 'id');
@@ -108,7 +117,16 @@ function parseMarker(raw: RawMarker): AvlMarker | null {
   };
 }
 
-function parseMontevideoTimestamp(fec: string, hor: string): Date {
+const COORDINATE = /^-?\d+(\.\d+)?$/;
+
+function parseCoordinate(value: string, limit: number): number | null {
+  const trimmed = value.trim();
+  if (!COORDINATE.test(trimmed)) return null;
+  const n = Number(trimmed);
+  return Math.abs(n) <= limit ? n : null;
+}
+
+function parseMontevideoTimestamp(fec: string, hor: string): Date | null {
   // fec is "DD/MM/YYYY", hor is "HH:MM:SS" (or "HH:MM") — both in
   // America/Montevideo local time (UY is UTC-3 year-round, no DST).
   const fm = fec.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
@@ -118,7 +136,19 @@ function parseMontevideoTimestamp(fec: string, hor: string): Date {
   }
   const [, dd, mm, yyyy] = fm;
   const [, h, mi, s] = hm;
-  return new Date(`${yyyy}-${mm}-${dd}T${h}:${mi}:${s ?? '00'}-03:00`);
+  const sec = s ?? '00';
+  // Date.UTC normalises overflow (31/02 becomes 03/03), so a value that does
+  // not round-trip is not a real point in time.
+  const utc = new Date(Date.UTC(+yyyy, +mm - 1, +dd, +h, +mi, +sec));
+  const roundTrips =
+    utc.getUTCFullYear() === +yyyy &&
+    utc.getUTCMonth() === +mm - 1 &&
+    utc.getUTCDate() === +dd &&
+    utc.getUTCHours() === +h &&
+    utc.getUTCMinutes() === +mi &&
+    utc.getUTCSeconds() === +sec;
+  if (!roundTrips) return null;
+  return new Date(`${yyyy}-${mm}-${dd}T${h}:${mi}:${sec}-03:00`);
 }
 
 export function parseAvlXml(buf: Buffer): AvlMarker[] {

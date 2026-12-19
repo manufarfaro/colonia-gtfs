@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 const coords = z.object({
-  lat: z.number(),
-  lon: z.number(),
+  lat: z.number().min(-90).max(90),
+  lon: z.number().min(-180).max(180),
 });
 
 export const planRequestSchema = z.object({

@@ -62,7 +62,7 @@ npm run start:dev
 | `/api/pois` | GET | `501 not_implemented` (reserved for v0.1+). |
 | `/api/healthz` | GET | Aggregate stack health (viewer + otp + bridge). `ok` / `degraded` / `down`. |
 
-Standardised errors: `400 invalid_request`, `404 *_not_found`, `502 otp_unavailable`. Internal OTP/bridge URLs never appear in error bodies (sanitisation in `lib/otp/client.ts` and `lib/bridge/client.ts`).
+Standardised errors: `400 invalid_request`, `404 *_not_found`, `413 payload_too_large`, `502 otp_unavailable`. Internal OTP/bridge URLs never appear in error bodies (sanitisation in `lib/otp/client.ts` and `lib/bridge/client.ts`).
 
 ## Persistent chrome
 
@@ -98,6 +98,16 @@ The O→D mode needs a Google Cloud key exposed via `NEXT_PUBLIC_GOOGLE_MAPS_API
 5. Copy the key into `.env` (gitignored) as `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=...`.
 
 Without the key, the O→D mode renders an "API key missing" banner instead of the map. All endpoints + chrome stay functional.
+
+## Input limits and headers
+
+The viewer is the only public surface of the stack, so it bounds what it accepts before querying OTP or the bridge:
+
+- **Path identifiers.** `lineId` accepts 1 to 16 characters from `[A-Za-z0-9_-]` and `stopId` 1 to 64 from `[A-Za-z0-9_.:-]` (`lib/validation/ids.ts`). Any other shape gets the same `404` as an unknown identifier, with no upstream query.
+- **`POST /api/plan`.** The body is cut at 8 KiB (`413 payload_too_large`), whether or not `Content-Length` is declared; `lat` and `lon` must fall within geographic range (`400 invalid_request`).
+- **Line cache.** `lib/util/ttl-cache.ts` holds at most 64 entries: on insert it releases expired ones and, if still full, evicts the oldest.
+- **Headers.** Every response carries `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` and a minimal `Content-Security-Policy` (`lib/http/security-headers.ts`, applied from `next.config.ts`). The CSP does not restrict scripts: tightening it has to be tuned against the live Google map. HSTS belongs to whatever terminates TLS.
+- **Container.** The image runs as the `node` user, not as root.
 
 ## CORS
 

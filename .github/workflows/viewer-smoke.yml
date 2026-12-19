@@ -143,6 +143,25 @@ jobs:
           curl -fsS -o smoke-out/line-4-vehicles.json http://localhost:8080/api/lines/4/vehicles
           jq -e '.lineId == "4"' smoke-out/line-4-vehicles.json > /dev/null
 
+      - name: Assert security headers and input limits
+        run: |
+          set -euo pipefail
+          curl -fsS -o /dev/null -D smoke-out/healthz-headers.txt http://localhost:8080/api/healthz
+          cat smoke-out/healthz-headers.txt
+          grep -iq '^x-content-type-options: nosniff' smoke-out/healthz-headers.txt
+          grep -iq '^x-frame-options: DENY' smoke-out/healthz-headers.txt
+          grep -iq '^referrer-policy: strict-origin-when-cross-origin' smoke-out/healthz-headers.txt
+          grep -iq '^permissions-policy: ' smoke-out/healthz-headers.txt
+          grep -iq "^content-security-policy: frame-ancestors 'none'" smoke-out/healthz-headers.txt
+          if grep -iq '^x-powered-by:' smoke-out/healthz-headers.txt; then
+            echo "X-Powered-By must not be sent"; exit 1
+          fi
+          # Malformed identifier: 404 without an upstream query.
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://localhost:8080/api/lines/not%2Fa%2Fline')" = "404"
+          # Oversized plan body: 413.
+          head -c 9000 /dev/zero | tr '\0' 'x' > smoke-out/oversize.txt
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' --data-binary @smoke-out/oversize.txt http://localhost:8080/api/plan)" = "413"
+
       - name: Fetch root page and assert disclaimer present
         run: |
           set -euo pipefail

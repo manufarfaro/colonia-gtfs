@@ -5,7 +5,7 @@
 #   1. build: compila TypeScript a dist/
 #   2. runtime: solo dist/ + node_modules de producción
 
-ARG NODE_IMAGE=node:26.1.0-alpine3.23
+ARG NODE_IMAGE=node:26.15.1-alpine3.25
 
 FROM ${NODE_IMAGE} AS build
 WORKDIR /app
@@ -26,5 +26,9 @@ COPY bin/healthcheck.js ./bin/healthcheck.js
 # Default — overridable per environment.
 ENV BRIDGE_PORT=3001
 EXPOSE 3001
+
+# The official image ships an unprivileged `node` user; the bridge only
+# reads its own files and the read-only GTFS mount.
+USER node
 
 CMD ["node", "dist/main.js"]

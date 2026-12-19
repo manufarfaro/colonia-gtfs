@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { OtpUnavailableError, queryOtp } from '@/lib/otp/client';
 import { ARRIVALS_QUERY } from '@/lib/otp/queries';
 import { translateArrivalsResponse } from '@/lib/otp/translate-arrivals';
+import { isValidStopId } from '@/lib/validation/ids';
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
@@ -22,6 +23,9 @@ export async function GET(
   ctx: { params: Promise<{ stopId: string }> },
 ): Promise<Response> {
   const { stopId } = await ctx.params;
+  if (!isValidStopId(stopId)) {
+    return NextResponse.json({ error: 'stop_not_found' }, { status: 404 });
+  }
   const url = new URL(req.url);
   const limitRaw = Number.parseInt(url.searchParams.get('limit') ?? `${DEFAULT_LIMIT}`, 10);
   const limit = Math.min(Math.max(Number.isFinite(limitRaw) ? limitRaw : DEFAULT_LIMIT, 1), MAX_LIMIT);

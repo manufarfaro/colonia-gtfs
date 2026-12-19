@@ -26,8 +26,12 @@ jobs:
         with:
           node-version: "20"
 
+      # Pinned: `--strict` turns warnings into failures, so an unpinned CLI
+      # breaks every committed spec whenever a release adds a new lint rule
+      # (2.x flags requirement text over 500 characters). Bump deliberately,
+      # together with whatever spec edits the new version asks for.
       - name: Install OpenSpec CLI
-        run: npm install -g @fission-ai/openspec
+        run: npm install -g @fission-ai/openspec@1.13.0
 
       - name: Validate all changes and specs
         run: openspec validate --all --strict --no-interactive

@@ -14,7 +14,7 @@ Service interno que poolea el AVL del operador, matchea cada marker contra el fe
 - [`fast-xml-parser`](https://github.com/NaturalIntelligence/fast-xml-parser) — parser XML del AVL.
 - [`iconv-lite`](https://github.com/ashtuchkin/iconv-lite) — decodificación ISO-8859-1.
 - [`gtfs-realtime-bindings`](https://github.com/MobilityData/gtfs-realtime-bindings) — protobuf bindings oficiales de MobilityData.
-- Node 26 (Active LTS desde 2026-10-28). Pin de imagen: `node:26.1.0-alpine3.23` (`Dockerfile`).
+- Node 26 (Active LTS desde 2026-10-28). Pin de imagen: `node:26.15.1-alpine3.25` (`Dockerfile`).
 
 ## Pre-requisitos
 
@@ -78,6 +78,15 @@ El poller detecta el prefijo `file://` y lee el archivo en lugar de hacer HTTP.
 - Backoff exponencial: `30 → 60 → 120 → 240 → 300 s` (cap), reseteado al primer poll exitoso.
 - Cuando el último poll exitoso es >120 s viejo, los endpoints `.pb` siguen respondiendo `200 OK` con un `FeedMessage` válido pero vacío (`entity: []`) — OTP loguea "no updates" y sigue rutando sobre el feed estático sin caerse.
 - `/healthz` reporta `degraded` (60-120 s stale o miss rate 10-50 %) o `down` (>120 s stale o miss rate >50 %).
+
+## Entrada no confiable del AVL
+
+La respuesta del operador se trata como entrada de un tercero:
+
+- Una respuesta de más de 5 MiB se rechaza sin bufferizarla y cuenta como poll fallido (entra en el backoff).
+- El parser no expande entidades XML declaradas por el documento.
+- Un marker con `lat`/`lon` no numéricos o fuera de rango, o con una fecha que no existe en el calendario, se descarta; el resto del snapshot se publica. Un defecto de estructura (campo requerido ausente, formato de `fec`/`hor` distinto) sigue fallando el poll completo, porque indica que cambió el formato del upstream.
+- Las respuestas HTTP del bridge no anuncian el framework y la imagen corre con el usuario `node`.
 
 ## Manejo de la URL como secret
 

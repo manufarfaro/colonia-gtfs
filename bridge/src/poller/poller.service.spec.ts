@@ -8,8 +8,7 @@ import {
   PollerConfig,
   HttpPollError,
   PollTimeoutError,
-  PollNetworkError,
-} from './poller.service';
+  PollNetworkError, MAX_UPSTREAM_BYTES } from './poller.service';
 
 const FIXTURE_DIR = path.resolve(__dirname, '../../test/fixtures/gtfs-mini');
 const AVL_MINI = path.resolve(__dirname, '../../test/fixtures/avl-mini.xml');
@@ -169,5 +168,43 @@ describe('PollerService.pollOnce — successful HTTP path', () => {
     const ok = await poller.pollOnce();
     expect(ok.ok).toBe(true);
     expect(poller.getSnapshot().consecutiveFailures).toBe(0);
+  });
+});
+
+describe('PollerService.pollOnce — upstream size bound', () => {
+  it('caps the upstream response at 5 MiB', async () => {
+    const buf = await fs.readFile(AVL_MINI);
+    const http = fakeHttp();
+    http.get.mockReturnValue(of({ data: buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) }));
+    const poller = await buildPoller({ http });
+    await poller.pollOnce();
+    expect(MAX_UPSTREAM_BYTES).toBe(5 * 1024 * 1024);
+    expect(http.get).toHaveBeenCalledWith(
+      'http://operator.test/avl.xml',
+      expect.objectContaining({ maxContentLength: MAX_UPSTREAM_BYTES }),
+    );
+  });
+
+  it('records an oversized response as a failed poll and keeps the previous snapshot', async () => {
+    const buf = await fs.readFile(AVL_MINI);
+    const http = fakeHttp();
+    http.get.mockReturnValueOnce(of({ data: buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) }));
+    const poller = await buildPoller({ http });
+    await poller.pollOnce();
+
+    http.get.mockReturnValueOnce(
+      throwError(() => ({
+        isAxiosError: true,
+        code: 'ERR_BAD_RESPONSE',
+        message: 'maxContentLength size of 5242880 exceeded',
+        config: { url: 'http://operator.test/avl.xml' },
+      })),
+    );
+    const result = await poller.pollOnce();
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.message).not.toContain('operator.test');
+    const snap = poller.getSnapshot();
+    expect(snap.consecutiveFailures).toBe(1);
+    expect(snap.markersCount).toBe(2);
   });
 });

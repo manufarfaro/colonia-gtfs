@@ -71,4 +71,62 @@ describe('parseAvlXml', () => {
     expect(markers[0].dir).toBe(0);
     expect(markers[1].dir).toBe(1);
   });
+  describe('untrusted values', () => {
+    const marker = (id: string, fields: string): string =>
+      `<marker><id>${id}</id><lin>4</lin><tra>1</tra>${fields}</marker>`;
+    const good = marker('OK', '<lat>-34.47</lat><lon>-57.84</lon><fec>05/01/2026</fec><hor>08:00:00</hor>');
+    const parse = (...markers: string[]) =>
+      parseAvlXml(Buffer.from(`<?xml version="1.0" encoding="ISO-8859-1"?><list>${markers.join('')}</list>`));
+
+    it.each([
+      ['non-numeric lat', '<lat>abc</lat><lon>-57.84</lon>'],
+      ['partially numeric lat', '<lat>-34.47xyz</lat><lon>-57.84</lon>'],
+      ['lat below -90', '<lat>-134.47</lat><lon>-57.84</lon>'],
+      ['lon above 180', '<lat>-34.47</lat><lon>557.84</lon>'],
+      ['non-numeric lon', '<lat>-34.47</lat><lon>NaN</lon>'],
+      ['infinite lat', '<lat>Infinity</lat><lon>-57.84</lon>'],
+    ])('drops a marker with %s and keeps the others', (_label, coords) => {
+      const markers = parse(marker('BAD', `${coords}<fec>05/01/2026</fec><hor>08:00:00</hor>`), good);
+      expect(markers.map((m) => m.id)).toEqual(['OK']);
+    });
+
+    it.each([
+      ['month 99', '99/99/2026', '08:00:00'],
+      ['31 February', '31/02/2026', '08:00:00'],
+      ['hour 25', '05/01/2026', '25:00:00'],
+      ['minute 61', '05/01/2026', '08:61:00'],
+    ])('drops a marker dated %s and keeps the others', (_label, fec, hor) => {
+      const markers = parse(
+        marker('BAD', `<lat>-34.47</lat><lon>-57.84</lon><fec>${fec}</fec><hor>${hor}</hor>`),
+        good,
+      );
+      expect(markers.map((m) => m.id)).toEqual(['OK']);
+    });
+
+    it('accepts boundary coordinates and a time without seconds', () => {
+      const markers = parse(marker('EDGE', '<lat>-90</lat><lon>180</lon><fec>29/02/2028</fec><hor>23:59</hor>'));
+      expect(markers).toHaveLength(1);
+      expect(markers[0]).toMatchObject({ lat: -90, lon: 180 });
+      expect(markers[0].time.toISOString()).toBe('2028-03-01T02:59:00.000Z');
+    });
+
+    it('still fails the whole poll on a structural defect (unexpected time format)', () => {
+      expect(() =>
+        parse(marker('BAD', '<lat>-34.47</lat><lon>-57.84</lon><fec>2026-01-05</fec><hor>08:00:00</hor>'), good),
+      ).toThrow(AvlParseError);
+    });
+
+    it('does not expand entities declared by the upstream document', () => {
+      const xml = Buffer.from(
+        `<?xml version="1.0" encoding="ISO-8859-1"?>
+         <!DOCTYPE list [<!ENTITY inj "INJECTED">]>
+         <list><marker><id>&inj;</id><lin>4</lin><tra>1</tra><srv>&inj;</srv>
+         <lat>-34.47</lat><lon>-57.84</lon><fec>05/01/2026</fec><hor>08:00:00</hor></marker></list>`,
+      );
+      const markers = parseAvlXml(xml);
+      expect(markers).toHaveLength(1);
+      expect(markers[0].id).not.toContain('INJECTED');
+      expect(markers[0].srv).not.toContain('INJECTED');
+    });
+  });
 });

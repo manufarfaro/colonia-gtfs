@@ -60,6 +60,9 @@ export type PollResult =
 // schedule; counts ≥5 cap at index 4.
 const BACKOFF_SCHEDULE_MS = [30_000, 60_000, 120_000, 240_000, 300_000];
 const HISTORY_LIMIT = 50;
+// A real AVL response is tens of KB. Anything past this is refused instead
+// of buffered; the HTTP client raises and the poll counts as failed.
+export const MAX_UPSTREAM_BYTES = 5 * 1024 * 1024;
 
 /**
  * Minimal HTTP client shape we depend on. NestJS HttpService satisfies this.
@@ -70,6 +73,7 @@ interface HttpLike {
     config?: {
       responseType?: 'arraybuffer';
       timeout?: number;
+      maxContentLength?: number;
       headers?: Record<string, string>;
     },
   ) => Observable<{ data: ArrayBuffer | ArrayBufferLike | Buffer }>;
@@ -170,6 +174,7 @@ export class PollerService {
       this.http.get(url, {
         responseType: 'arraybuffer',
         timeout: this.config.timeoutMs,
+        maxContentLength: MAX_UPSTREAM_BYTES,
         headers: this.config.originHeaders,
       }),
     );

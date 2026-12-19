@@ -56,7 +56,7 @@ A GitHub Actions workflow SHALL run the MobilityData Canonical GTFS Validator ag
 
 ### Requirement: Stop coordinates SHALL be the arrival point on the street the serving trips drive on
 
-The coordinates of a stop SHALL be derived from the points where vehicles start reporting that stop, placed on a street driven by the trips that serve it. They SHALL NOT be the average of every position reported for the stop. Every stop SHALL lie within 100 m of the shape of every trip that serves it. A stop for which no arrival point can be established SHALL be left out of the feed.
+The coordinates of a stop SHALL be derived from the points where vehicles start reporting that stop — the point where those first reports concentrate when there is one, otherwise the midpoint between the last report of the previous stop and the first report of this one — placed on a street driven by the trips that serve it. They SHALL NOT be the average of every position reported for the stop. Every stop SHALL lie within 100 m of the shape of every trip that serves it. A stop for which no arrival point can be established SHALL be left out of the feed.
 
 #### Scenario: Stops lie on their trips' shapes
 - **WHEN** the distance from each stop to the shape of each trip serving it is measured

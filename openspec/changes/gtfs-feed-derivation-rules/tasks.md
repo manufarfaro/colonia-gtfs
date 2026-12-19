@@ -1,6 +1,6 @@
 ## 1. Feed refresh
 
-- [x] 1.1 Rewrite `data/stops.txt` with arrival-point coordinates for the high- and medium-confidence stops that are served by at least one trip; verify the set of `stop_id` values equals the set referenced from `stop_times.txt`.
+- [x] 1.1 Rewrite `data/stops.txt` with arrival-point coordinates for the high- and medium-confidence stops that are served by at least one trip; verify the set of `stop_id` values equals the set referenced from `stop_times.txt`, and that same-named stops on opposite directions end up close to each other (median 27 m).
 - [x] 1.2 Rewrite `data/trips.txt` and `data/stop_times.txt` from the processed capture dated 2026-12-18 with one stop order per pattern, least-squares monotone times and gap filling between observed neighbours; verify every trip's times increase strictly and no leg implies more than 80 km/h in a straight line.
 - [x] 1.3 Model the line 4 Nuevo Hospital variant (`4-out-hospital`, `4-in-hospital`); verify hospital trips include stop 183 and base trips do not.
 - [x] 1.4 Rewrite `data/shapes.txt` as street-network paths; verify no stop lies more than 100 m from the shape of a trip serving it and every shape is referenced by a trip.

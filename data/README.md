@@ -34,14 +34,16 @@ Criterios aplicados en el refresh `2026-12-18` (49 días de captura; 35 hábiles
 **Paradas (`stops.txt`)**
 
 - Entran solo las paradas de confianza alta o media que quedan referenciadas por algún viaje.
-- La posición es el **punto de llegada**: la mediana de los puntos donde el vehículo pasa a reportar esa parada, proyectada sobre la calle por la que efectivamente circula el recorrido que la sirve y corrida 5 m hacia la derecha del sentido de marcha. El promedio de todas las posiciones reportadas (`lat_mean`/`lon_mean` del CSV) cae a mitad de camino hacia la parada siguiente y se contamina con valores atípicos; en algunas paradas quedaba a más de 500 m de la calle.
+- La posición es el **punto de llegada**: el lugar donde se concentran los primeros reportes de esa parada. El equipo de a bordo emite una posición en el momento en que pasa a reportarla, y en la mayoría de las paradas esas posiciones caen sobre un mismo punto (cerca de la mitad de las pasadas a menos de 10 m). Ese punto se proyecta sobre la calle por la que circula el recorrido que sirve a la parada y se corre 5 m hacia la derecha del sentido de marcha. Donde no hay tal concentración (11 paradas, en general de paso sin detención) se usa el punto medio entre el último reporte de la parada anterior y el primero de esta. El promedio de todas las posiciones reportadas (`lat_mean`/`lon_mean` del CSV) cae a mitad de camino hacia la parada siguiente y se contamina con valores atípicos; en algunas paradas quedaba a más de 500 m de la calle.
+- Control de consistencia: las paradas del mismo nombre en sentidos opuestos quedan a una mediana de 27 m entre sí (104 m en el feed anterior).
+- La parada 183 (Nuevo Hospital) tiene dos puntos de detención según la línea, a unos 280 m uno del otro. Se publica el de mayor uso, que queda sobre el recorrido de todas las líneas que la sirven.
 - Una parada que solo aparece como cola del viaje anterior, sin evento de llegada observable, no se publica (hoy: 136 en la línea 4 hacia Centro).
 
 **Viajes y horarios (`trips.txt`, `stop_times.txt`)**
 
 - Un viaje por template `(línea, sentido, servicio, salida)` con `stop_times` inferibles en el CSV.
 - El orden de paradas es único por patrón `(línea, sentido)`: orden por offset mediano agrupando todos los viajes del patrón, corregido por la precedencia observada en las pasadas. Antes cada viaje traía su propio orden y aparecían zigzags contra el shape.
-- Los horarios parten del offset mediano de cada viaje y se ajustan por mínimos cuadrados para que sean crecientes y respeten un tiempo mínimo de viaje equivalente a 60 km/h entre paradas. Como se redondean al segundo, en tramos de pocos segundos la velocidad en línea recta queda algo por encima (máximo del feed: 75 km/h).
+- Los horarios parten del offset mediano de cada viaje y se ajustan por mínimos cuadrados para que sean crecientes y respeten un tiempo mínimo de viaje equivalente a 60 km/h entre paradas. Como se redondean al segundo, en tramos de pocos segundos la velocidad en línea recta queda algo por encima (máximo del feed: 66 km/h).
 - Una parada observada en al menos la mitad de los viajes de un patrón y servicio se completa en los viajes donde faltó, interpolando por distancia entre las paradas vecinas observadas. No se extrapola más allá de la primera y la última parada observadas de cada viaje.
 - Se descartan las paradas vistas en menos del 15% de los viajes del patrón y las que pertenecen al sentido contrario de la misma línea.
 

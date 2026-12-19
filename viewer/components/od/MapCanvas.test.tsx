@@ -111,7 +111,7 @@ function busItinerary(): RestItinerary {
         endTime: '2026-06-02T11:40:37.000Z',
         realtimeState: 'UPDATED',
         route: { shortName: '4', longName: 'Línea 4' },
-        directionId: 0,
+        directionId: null,
         tripHeadsign: null,
         legGeometry: { points: '_p~iF~ps|U_ulLnnqC' },
         from: { name: 'ITUZAINGO', lat: -34.470615, lon: -57.849233, stopId: '1:2' },

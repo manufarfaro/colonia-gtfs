@@ -41,7 +41,7 @@ function baseItinerary(): RestItinerary {
         endTime: '2026-06-02T11:48:16.000Z',
         realtimeState: 'SCHEDULED',
         route: { shortName: '4', longName: 'Línea 4' },
-        directionId: 0,
+        directionId: null,
         tripHeadsign: null,
         legGeometry: { points: 'b' },
         from: { name: 'ITUZAINGO', lat: 0, lon: 0, stopId: '1:2' },

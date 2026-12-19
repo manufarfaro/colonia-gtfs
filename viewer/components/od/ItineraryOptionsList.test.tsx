@@ -19,7 +19,7 @@ function withItin(overrides: Partial<RestItinerary> = {}): RestItinerary {
         endTime: '2026-05-21T12:20:00Z',
         realtimeState: null,
         route: { shortName: '4', longName: 'Línea 4' },
-        directionId: 0,
+        directionId: null,
         tripHeadsign: null,
         legGeometry: null,
         from: { name: 'A', lat: 0, lon: 0, stopId: '1:1' },
